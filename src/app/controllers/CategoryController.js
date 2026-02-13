@@ -1,0 +1,48 @@
+import * as Yup from "yup";
+
+import Category from "../models/Category.js";
+
+class CategoryController {
+	async store(request, response) {
+		const schema = Yup.object({
+			name: Yup.string().required(),
+			
+		});
+
+		try {
+			schema.validateSync(request.body, { abortEarly: false,  });
+		} catch (err) {
+			return response.status(400).json({ error: err.errors });
+		}
+
+        const { name} = request.body;
+
+		const existingCategory = await Category.findOne({
+			where: {
+				name
+			}
+		})
+
+		if (existingCategory) {
+			return response.status(400).json({ error: "category already exists"})
+		}
+       
+
+        const newCategory = await Category.create({
+            name,
+            
+        });
+
+		return response.status(201).json(newCategory);
+	}
+
+    async index(_request, response){
+        const Categories = await Category.findAll()
+
+        return response.status(200).json(Categories)
+
+
+    }
+}
+
+export default new CategoryController();
